@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amory Motivator — Multi Language</title>
+<style>
+:root{
+  --bg:#0f1724;
+  --card:#0b1220;
+  --accent:#ff6b6b;
+  --accent-2:#ffd166;
+  --text:#ecf0f3;
+  --muted:#9aa6b2;
+}
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,Arial,sans-serif;}
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:linear-gradient(180deg,#071021 0%,#0b1220 100%);
+  color:var(--text);
+  padding:24px;
+}
+.card{
+  width:100%;
+  max-width:680px;
+  background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));
+  border-radius:16px;
+  padding:28px;
+  box-shadow:0 10px 30px rgba(2,6,23,0.6);
+  border:1px solid rgba(255,255,255,0.03);
+  text-align:center;
+}
+h1{margin:0 0 10px;font-size:20px;}
+p.small{margin:0 0 18px;color:var(--muted);font-size:13px;}
+.controls{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:12px;}
+.btn{
+  background:linear-gradient(90deg,var(--accent),#ff8a8a);
+  border:none;
+  color:#071021;
+  padding:12px 16px;
+  border-radius:12px;
+  font-weight:700;
+  font-size:15px;
+  cursor:pointer;
+  box-shadow:0 8px 20px rgba(255,107,107,0.18);
+  transition:transform .12s ease;
+}
+.btn:hover{transform:scale(1.03)}
+.btn.secondary{
+  background:linear-gradient(90deg,var(--accent-2),#ffe5a1);
+  color:#07223b;
+  font-weight:600;
+  position:relative;
+}
+.dropdown{
+  position:absolute;
+  top:45px;
+  left:0;
+  background:#0b1220;
+  border:1px solid rgba(255,255,255,0.03);
+  border-radius:8px;
+  display:none;
+  flex-direction:column;
+  min-width:140px;
+  z-index:10;
+}
+.dropdown button{
+  background:none;
+  border:none;
+  color:var(--text);
+  padding:10px;
+  text-align:left;
+  cursor:pointer;
+}
+.dropdown button:hover{
+  background:rgba(255,255,255,0.05);
+}
+.messageBox{
+  margin-top:18px;
+  background:rgba(255,255,255,0.02);
+  border-radius:10px;
+  padding:18px;
+  min-height:96px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:20px;
+  color:var(--text);
+  text-align:center;
+}
+.tiny{font-size:12px;color:var(--muted);margin-top:12px;}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+.badge{background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:999px;color:var(--muted);font-size:13px;border:1px solid rgba(255,255,255,0.02);}
+@media(max-width:540px){.messageBox{font-size:18px;min-height:84px;}}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="topbar">
+    <div>
+      <h1 id="title">كلمات تشجيعية من Amory 💪</h1>
+      <p class="small" id="desc">اضغط على "قول كلمة" لتظهر لك جملة تشجيعية.</p>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="badge" id="langBadge">AR</div>
+      <div class="badge" id="counter">ضغطة: 0</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="msgBtn">قول كلمة تشجيع</button>
+    <div class="btn secondary" id="langBtn">The Language
+      <div class="dropdown" id="langDropdown"></div>
+    </div>
+    <button class="btn secondary" id="resetBtn" title="إعادة العداد">إعادة</button>
+  </div>
+
+  <div class="messageBox" id="msgBox">جاهز؟ دوس على الزر! 😄</div>
+  <div class="tiny" id="footer">© Amory Technology — Multi Language Motivator</div>
+</div>
+
+<script>
+(function(){
+  const phrases={
+    ar:["انت قدها","كمل للآخر","ما تستسلمش","شد حيلك","انت طاقة إيجابية","خليك واثق من نفسك","ارفع راسك فوق","ادّيها من قلبك","امشي بثقة","لا تخاف من الفشل"],
+    en:["You got this","Keep going","Don't give up","Stay strong","Be positive","Believe in yourself","Hold your head high","Give it your best","Move forward","Failure is a lesson"],
+    it:["Ce la puoi fare","Continua così","Non mollare","Resta forte","Sii positivo","Credi in te stesso","Tieni la testa alta","Dai il meglio di te","Avanza con fiducia","Il fallimento è una lezione"],
+    ja:["あなたならできる","頑張り続けろ","諦めないで","強くいよう","前向きに","夢を諦めない","自分を信じろ","胸を張れ","ベストを尽くせ","自信を持って進め"],
+    fr:["Tu peux le faire","Continue","N'abandonne pas","Reste fort","Sois positif","Crois en toi","Tiens la tête haute","Donne le meilleur de toi","Avance","L'échec est une leçon"]
+  };
+
+  const texts={
+    ar:{title:"كلمات تشجيعية من Amory 💪",desc:'اضغط على "قول كلمة" لتظهر لك جملة تشجيعية.',msgBtn:"قول كلمة تشجيع",resetBtn:"إعادة",footer:"© Amory Technology — Multi Language Motivator"},
+    en:{title:"Amory Motivational Words 💪",desc:'Press the button to get a motivational phrase.',msgBtn:"Get Motivation",resetBtn:"Reset",footer:"© Amory Technology — Multi Language Motivator"},
+    it:{title:"Parole motivazionali Amory 💪",desc:'Premi il pulsante per ottenere una frase motivazionale.',msgBtn:"Ottieni Motivazione",resetBtn:"Reimposta",footer:"© Amory Technology — Multi Language Motivator"},
+    ja:{title:"アモリーの励ましの言葉 💪",desc:'ボタンを押してモチベーションのフレーズを取得します。',msgBtn:"モチベーションを得る",resetBtn:"リセット",footer:"© Amory Technology — Multi Language Motivator"},
+    fr:{title:"Mots de motivation Amory 💪",desc:'Appuyez sur le bouton pour obtenir une phrase motivante.',msgBtn:"Obtenir Motivation",resetBtn:"Réinitialiser",footer:"© Amory Technology — Multi Language Motivator"}
+  };
+
+  let lang="ar", presses=0;
+
+  const msgBtn=document.getElementById("msgBtn");
+  const langBtn=document.getElementById("langBtn");
+  const resetBtn=document.getElementById("resetBtn");
+  const msgBox=document.getElementById("msgBox");
+  const counter=document.getElementById("counter");
+  const langBadge=document.getElementById("langBadge");
+  const dropdown=document.getElementById("langDropdown");
+  const title=document.getElementById("title");
+  const desc=document.getElementById("desc");
+  const footer=document.getElementById("footer");
+
+  // populate dropdown
+  const langNames={"ar":"العربي","en":"English","it":"Italiano","ja":"日本語","fr":"Français"};
+  Object.keys(langNames).forEach(l=>{
+    const btn=document.createElement("button");
+    btn.textContent=langNames[l];
+    btn.onclick=()=>{
+      lang=l;
+      langBadge.textContent=l.toUpperCase();
+      dropdown.style.display="none"; // تختفي مباشرة بعد الاختيار
+      title.textContent=texts[l].title;
+      desc.textContent=texts[l].desc;
+      msgBtn.textContent=texts[l].msgBtn;
+      resetBtn.textContent=texts[l].resetBtn;
+      footer.textContent=texts[l].footer;
+      document.documentElement.lang=l;
+      document.documentElement.dir=(l==="ar")?"rtl":"ltr";
+      msgBox.textContent="";
+      presses=0;
+      counter.textContent=(lang==="ar"?"ضغطة: ":"Presses: ")+presses;
+    };
+    dropdown.appendChild(btn);
+  });
+
+  langBtn.onclick=()=>{dropdown.style.display=(dropdown.style.display==="flex")?"none":"flex";};
+
+  msgBtn.onclick=()=>{
+    presses++;
+    counter.textContent=(lang==="ar"?"ضغطة: ":"Presses: ")+presses;
+    const arr=phrases[lang];
+    msgBox.textContent=arr[Math.floor(Math.random()*arr.length)];
+  };
+
+  resetBtn.onclick=()=>{
+    presses=0;
+    counter.textContent=(lang==="ar"?"ضغطة: ":"Presses: ")+presses;
+    msgBox.textContent=(lang==="ar"?"جاهز؟ دوس على الزر! 😄":"Ready? Click the button! 😄");
+  };
+})();
+</script>
+</body>
+</html>
